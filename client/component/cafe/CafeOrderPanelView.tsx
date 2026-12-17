@@ -3,15 +3,25 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useGetOrders } from "@/hooks/cafe/useGetOrders";
+import { useEditOrder } from "@/hooks/cafe/useEditOrder";
 import { OrderStatus, PaymentStatus } from "@/services/order.service";
 
-const STATUS_FILTERS: { label: string; value: string }[] = [
-    { label: "All", value: "All" },
+const ORDER_STATUS_OPTIONS: { label: string; value: OrderStatus }[] = [
     { label: "Pending", value: "pending" },
     { label: "Preparing", value: "preparing" },
     { label: "Ready", value: "ready" },
     { label: "Completed", value: "completed" },
     { label: "Cancelled", value: "cancelled" },
+];
+
+const PAYMENT_STATUS_OPTIONS: { label: string; value: PaymentStatus }[] = [
+    { label: "Unpaid", value: "unpaid" },
+    { label: "Paid", value: "paid" },
+];
+
+const STATUS_FILTERS: { label: string; value: string }[] = [
+    { label: "All", value: "All" },
+    ...ORDER_STATUS_OPTIONS,
 ];
 
 const statusBadgeStyle: Record<OrderStatus, string> = {
@@ -58,6 +68,19 @@ export default function CafeOrderPanelView() {
         handleShowMore,
         refetchOrders,
     } = useGetOrders();
+
+    const {
+        updatingOrderId,
+        editError,
+        editSuccessMessage,
+        clearEditMessages,
+        handleUpdateOrderStatus,
+        handleUpdatePaymentStatus,
+    } = useEditOrder({
+        onSuccess: async () => {
+            await refetchOrders();
+        },
+    });
 
     return (
         <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-b from-orange-50/40 via-amber-50/20 to-slate-50 font-sans selection:bg-orange-200 pt-20 sm:pt-24 pb-20 px-3.5 sm:px-6">
@@ -125,14 +148,39 @@ export default function CafeOrderPanelView() {
                     </div>
                 </header>
 
-                {/* Error Alert */}
-                {errorMessage && (
+                {/* Error & Status Update Alerts */}
+                {(errorMessage || editError) && (
                     <div className="mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 shadow-2xs">
                         <div className="flex items-center gap-2">
                             <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-black text-xs shrink-0">!</span>
-                            <span>{errorMessage}</span>
+                            <span>{editError || errorMessage}</span>
                         </div>
-                        <button type="button" onClick={clearError} className="text-rose-400 hover:text-rose-700 font-bold px-2 cursor-pointer">✕</button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                clearError();
+                                clearEditMessages();
+                            }}
+                            className="text-rose-400 hover:text-rose-700 font-bold px-2 cursor-pointer"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                )}
+
+                {editSuccessMessage && (
+                    <div className="mb-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 shadow-2xs">
+                        <div className="flex items-center gap-2">
+                            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-xs shrink-0">✓</span>
+                            <span>{editSuccessMessage}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={clearEditMessages}
+                            className="text-emerald-500 hover:text-emerald-800 font-bold px-2 cursor-pointer"
+                        >
+                            ✕
+                        </button>
                     </div>
                 )}
 
@@ -224,6 +272,7 @@ export default function CafeOrderPanelView() {
                         {filteredOrders.map((order) => {
                             const statusStyle = statusBadgeStyle[order.status] || statusBadgeStyle.pending;
                             const paymentStyle = paymentBadgeStyle[order.paymentStatus] || paymentBadgeStyle.unpaid;
+                            const isOrderUpdating = updatingOrderId === order._id;
 
                             return (
                                 <div
@@ -295,6 +344,72 @@ export default function CafeOrderPanelView() {
                                             <span className="font-medium">{order.notes}</span>
                                         </div>
                                     )}
+
+                                    {/* Status & Payment Controls */}
+                                    <div className="mt-2 mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70 rounded-2xl p-3 border border-slate-200/70">
+                                        {/* Order Status Selector */}
+                                        <div className="flex items-center gap-2">
+                                            <label
+                                                htmlFor={`order-status-${order._id}`}
+                                                className="text-[11px] font-black uppercase tracking-wider text-slate-500 shrink-0"
+                                            >
+                                                Order Status:
+                                            </label>
+                                            <select
+                                                id={`order-status-${order._id}`}
+                                                value={order.status}
+                                                disabled={isOrderUpdating}
+                                                onChange={(e) =>
+                                                    handleUpdateOrderStatus(order._id, e.target.value as OrderStatus)
+                                                }
+                                                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 disabled:opacity-60 cursor-pointer"
+                                            >
+                                                {ORDER_STATUS_OPTIONS.map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>
+                                                        {opt.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+
+                                        {/* Payment Status Toggle */}
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                                                Payment:
+                                            </span>
+                                            <div className="inline-flex rounded-xl bg-white border border-slate-200 p-0.5 shadow-2xs">
+                                                {PAYMENT_STATUS_OPTIONS.map((opt) => {
+                                                    const isActive = order.paymentStatus === opt.value;
+                                                    return (
+                                                        <button
+                                                            key={opt.value}
+                                                            type="button"
+                                                            disabled={isOrderUpdating || isActive}
+                                                            onClick={() =>
+                                                                handleUpdatePaymentStatus(order._id, opt.value)
+                                                            }
+                                                            className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer disabled:cursor-default ${
+                                                                isActive
+                                                                    ? opt.value === "paid"
+                                                                        ? "bg-emerald-600 text-white shadow-2xs"
+                                                                        : "bg-orange-500 text-white shadow-2xs"
+                                                                    : "text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                                                            }`}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            {isOrderUpdating && (
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600">
+                                                    <span className="w-3 h-3 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></span>
+                                                    Updating...
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
 
                                     {/* Footer Totals */}
                                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between">

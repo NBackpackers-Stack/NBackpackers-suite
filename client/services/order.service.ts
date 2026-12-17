@@ -46,6 +46,13 @@ export interface GetOrdersParams {
     status?: string;
 }
 
+export interface EditOrderPayload {
+    orderId: string;
+    status?: OrderStatus;
+    paymentStatus?: PaymentStatus;
+    cafeName?: string;
+}
+
 export interface OrderApiResponse<T = unknown> {
     success: boolean;
     message?: string;
@@ -110,6 +117,30 @@ export const getOrders = async (
             throw serverError || error;
         }
         console.error("Unexpected error in getOrders service:", error);
+        throw error;
+    }
+};
+
+/**
+ * Updates an order's fulfillment status or payment status.
+ */
+export const editOrder = async (
+    orderData: EditOrderPayload
+): Promise<OrderApiResponse<OrderRecord>> => {
+    try {
+
+        const response = await axios.patch<OrderApiResponse<OrderRecord>>(
+            API.editOrder,
+            orderData
+        );
+        return response.data;
+    } catch (error: unknown) {
+        if (axios.isAxiosError(error)) {
+            const serverError = error.response?.data;
+            console.error("Error in editOrder service:", serverError || error.message);
+            throw serverError || error;
+        }
+        console.error("Unexpected error in editOrder service:", error);
         throw error;
     }
 };

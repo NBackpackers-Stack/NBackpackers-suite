@@ -173,13 +173,7 @@ export default function CafeCartView() {
                             >
                                 + Place Another Order
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => router.push("/cafe")}
-                                className="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
-                            >
-                                Back to Cafe Dashboard
-                            </button>
+
                         </div>
                     </div>
                 ) : cartItems.length === 0 ? (
@@ -233,14 +227,12 @@ export default function CafeCartView() {
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5 mb-1">
                                                     <span
-                                                        className={`w-3.5 h-3.5 rounded-xs border flex items-center justify-center shrink-0 ${
-                                                            isNonVeg ? "border-rose-600" : "border-emerald-600"
-                                                        }`}
+                                                        className={`w-3.5 h-3.5 rounded-xs border flex items-center justify-center shrink-0 ${isNonVeg ? "border-rose-600" : "border-emerald-600"
+                                                            }`}
                                                     >
                                                         <span
-                                                            className={`w-1.5 h-1.5 rounded-full ${
-                                                                isNonVeg ? "bg-rose-600" : "bg-emerald-600"
-                                                            }`}
+                                                            className={`w-1.5 h-1.5 rounded-full ${isNonVeg ? "bg-rose-600" : "bg-emerald-600"
+                                                                }`}
                                                         ></span>
                                                     </span>
                                                     <h3 className="text-xs sm:text-sm font-black text-slate-900 truncate">
@@ -421,11 +413,10 @@ export default function CafeCartView() {
                                 <button
                                     type="submit"
                                     disabled={!isFormValid || isSubmitting}
-                                    className={`px-7 sm:px-9 py-3.5 rounded-2xl text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer shrink-0 ${
-                                        isFormValid && !isSubmitting
-                                            ? "bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-700 shadow-orange-500/25"
-                                            : "bg-slate-200 cursor-not-allowed text-slate-400 shadow-none"
-                                    }`}
+                                    className={`px-7 sm:px-9 py-3.5 rounded-2xl text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer shrink-0 ${isFormValid && !isSubmitting
+                                        ? "bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-700 shadow-orange-500/25"
+                                        : "bg-slate-200 cursor-not-allowed text-slate-400 shadow-none"
+                                        }`}
                                 >
                                     {isSubmitting ? "Placing Order..." : "Place Order"}
                                 </button>

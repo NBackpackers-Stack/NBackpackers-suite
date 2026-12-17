@@ -20,5 +20,6 @@ export const API = {
     editMenuItem: "/api/cafe/editItem",
     deleteMenuItem: "/api/cafe/deleteItem",
     createOrder: "/api/cafe/createOrder",
-    getOrders: "/api/cafe/getOrders"
+    getOrders: "/api/cafe/getOrders",
+    editOrder: "/api/cafe/editOrder"
 }
