@@ -14,6 +14,7 @@ export const API = {
     recciGetAll: "/api/recci/getAll",
     recciGetById: "/api/recci/getById",
     getAllTrips: "/api/getAllTrips",
+    mcp: "/api/mcp",
     createMenu: "/api/cafe/createMenu",
     getMenu: "/api/cafe/getMenu",
     addMenuItem: "/api/cafe/addItem",
